@@ -13,8 +13,6 @@ import numpy as np
 from PIL import Image, ImageFile
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
 
 from torchvision import transforms
 
@@ -25,9 +23,7 @@ from sklearn.covariance import LedoitWolf
 from sklearn.metrics import roc_auc_score, roc_curve
 
 from torch_geometric.data import Data as GeoData
-from torch_geometric.nn import knn_graph
-from torch_geometric.nn import GCNConv
-from torch_geometric.utils import negative_sampling
+from graph_model import GEncoder, VGAE, knn_edges, normalize_features, node_scores, vgae_loss
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 Image.MAX_IMAGE_PIXELS = None
@@ -128,9 +124,11 @@ for sd in sd_rows.values():
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 try:
-    backbone = timm.create_model("dinov2_small", pretrained=True, num_classes=0).to(device).eval()
+    BACKBONE_NAME = "dinov2_small"
+    backbone = timm.create_model(BACKBONE_NAME, pretrained=True, num_classes=0).to(device).eval()
 except Exception:
-    backbone = timm.create_model("vit_base_patch16_224.dino", pretrained=True, num_classes=0).to(device).eval()
+    BACKBONE_NAME = "vit_base_patch16_224.dino"
+    backbone = timm.create_model(BACKBONE_NAME, pretrained=True, num_classes=0).to(device).eval()
 
 FEAT_DIM = backbone.num_features
 
@@ -287,7 +285,7 @@ def build_graphs(split="train", knn_k=6, include_id_from_ood_frames=True):
                 Y = torch.from_numpy(np.array(labels, dtype=np.int64))
 
                 k = min(knn_k, max(1, len(P)-1))
-                ei = knn_graph(P, k=k)
+                ei = knn_edges(P, k=k)
 
                 g = GeoData(x=X, pos=P, y=Y, edge_index=ei)
                 g.meta = {"sd_token": sd_tok, "channel": ch, "scene": sc.get("name","")}
@@ -308,76 +306,10 @@ def normalize_graphs(graphs):
     for g in graphs:
         if not is_valid_graph(g):
             continue
-        x = g.x.float()
-        mu = x.mean(dim=0, keepdim=True)
-        sd = x.std(dim=0, keepdim=True).clamp_min(1e-6)
-        g.x = (x - mu) / sd
+        g.x = normalize_features(g.x)
         out.append(g)
     return out
 
-
-
-class GEncoder(nn.Module):
-    def __init__(self, in_dim, hid=256, z=128):
-        super().__init__()
-        self.g1 = GCNConv(in_dim, hid)
-        self.g2 = GCNConv(hid, z)
-
-    def forward(self, x, ei):
-        h = F.relu(self.g1(x, ei))
-        z = self.g2(h, ei)
-        return z
-
-
-class VGAE(nn.Module):
-    def __init__(self, in_dim, hid=256, z=128):
-        super().__init__()
-        self.mu = GEncoder(in_dim, hid, z)
-        self.lv = GEncoder(in_dim, hid, z)
-        self.dec = nn.Sequential(
-            nn.Linear(z, hid),
-            nn.ReLU(),
-            nn.Linear(hid, in_dim),
-        )
-
-    def forward(self, x, ei):
-        mu = self.mu(x, ei)
-        logv = self.lv(x, ei)
-        std = torch.exp(0.5 * logv)
-        eps = torch.randn_like(std)
-        z = mu + eps * std
-        xrec = self.dec(z)
-        return z, xrec, mu, logv
-
-
-def vgae_loss(x, xrec, mu, logv, ei, z):
-    xrec = torch.nan_to_num(xrec)
-    mu = torch.nan_to_num(mu)
-    logv = torch.clamp(torch.nan_to_num(logv), min=-10.0, max=10.0)
-
-    feat = F.mse_loss(xrec, x)
-
-    # edge BCE
-    if ei.numel() > 0:
-        pos = ei
-        num_pos = pos.size(1)
-        if num_pos > 0:
-            neg = negative_sampling(pos, num_nodes=z.size(0), num_neg_samples=num_pos)
-            pos_log = (z[pos[0]] * z[pos[1]]).sum(dim=1)
-            neg_log = (z[neg[0]] * z[neg[1]]).sum(dim=1)
-            pos_tgt = torch.ones_like(pos_log)
-            neg_tgt = torch.zeros_like(neg_log)
-            logits = torch.cat([pos_log, neg_log], dim=0)
-            target = torch.cat([pos_tgt, neg_tgt], dim=0)
-            edge = F.binary_cross_entropy_with_logits(torch.nan_to_num(logits), target)
-        else:
-            edge = torch.tensor(0.0, device=x.device)
-    else:
-        edge = torch.tensor(0.0, device=x.device)
-
-    kl = -0.5 * torch.mean(1 + logv - mu.pow(2) - torch.exp(logv))
-    total = feat + 0.1 * edge + 0.01 * kl
-    return total
 
 
 def train_vgae(train_graphs, epochs=15, lr=1e-3):
@@ -418,19 +350,7 @@ def vgae_node_scores(model_vgae: VGAE, g: GeoData):
     x = g.x.to(device)
     ei = g.edge_index.to(device)
 
-    z, xrec, _, _ = model_vgae(x, ei)
-    err = ((x - xrec) ** 2).sum(dim=1)
-
-    src, dst = ei
-    sim = torch.sigmoid((z[src] * z[dst]).sum(dim=1))
-
-    deg = torch.zeros(z.size(0), device=z.device).scatter_add_(
-        0, src, torch.ones_like(src, dtype=torch.float32)
-    )
-    agg = torch.zeros(z.size(0), device=z.device).scatter_add_(0, src, sim)
-    mean_sim = torch.where(deg > 0, agg / deg, torch.zeros_like(deg))
-
-    return (err + (1.0 - mean_sim)).detach().cpu().numpy()
+    return node_scores(model_vgae, x, ei).cpu().numpy()
 
 
 
@@ -513,6 +433,16 @@ def main():
 
     # === VGAE TRAIN ===
     model_vgae = train_vgae(train_graphs, epochs=EPOCHS, lr=LR)
+    checkpoint_path = OUTDIR / "vgae_checkpoint.pt"
+    torch.save({
+        "state_dict": {k: v.detach().cpu() for k, v in model_vgae.state_dict().items()},
+        "backbone_name": BACKBONE_NAME,
+        "normalization": "per_graph_zscore",
+        "crop_rounding": "floor",
+        "knn_k": KNN_K,
+        "feature_dim": FEAT_DIM,
+    }, checkpoint_path)
+    print(f"Saved trained graph checkpoint → {checkpoint_path}")
 
     # === VGAE SCORE ===
     vgae_scores_all, vgae_labels_all = [], []

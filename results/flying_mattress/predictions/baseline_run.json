@@ -1,0 +1,29 @@
+{
+  "evaluated_frames": 13,
+  "confidence_floor": 0.05,
+  "max_final_detections": 100,
+  "yolop": {
+    "repository": "https://github.com/hustvl/YOLOP",
+    "commit": "8d8f68df318c71f01d6f813c024df646c7d1978f",
+    "source_archive": "https://codeload.github.com/hustvl/YOLOP/zip/8d8f68df318c71f01d6f813c024df646c7d1978f",
+    "files": 40,
+    "weights_url": "https://raw.githubusercontent.com/hustvl/YOLOP/8d8f68df318c71f01d6f813c024df646c7d1978f/weights/End-to-end.pth"
+  },
+  "yolop_preprocessing": "official letterbox 640, RGB, ImageNet normalization",
+  "yolop_classes": 1,
+  "faster_rcnn_weights": "COCO_V1",
+  "faster_rcnn_preprocessing": "480 short edge, maximum 854; same stem resolution as VGAE",
+  "faster_rcnn_standard_rpn": {
+    "post_nms_proposals": 1000,
+    "nms_iou": 0.7
+  },
+  "shared_proposal_controls": {
+    "post_nms_proposals": 40,
+    "nms_iou": 0.5
+  },
+  "minimum_shared_proposal_iou": 1.0,
+  "baseline_anomaly_proxy": "1 - foreground confidence (not a trained unknown-object head)",
+  "rpn_ranking": "objectness, higher means more object-like, not unknown probability",
+  "ground_truth_boxes_used_for_inference": false,
+  "display_annotations_used_for_predictions": false
+}

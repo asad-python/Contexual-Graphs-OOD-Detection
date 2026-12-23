@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv-video/
+.venv-video-native/
+.video-tools/
+data/videos/
+out/video/
+out/evaluation/
+*.pt
+*.pth

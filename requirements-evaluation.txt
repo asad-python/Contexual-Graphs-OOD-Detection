@@ -1,0 +1,4 @@
+-r requirements-video.txt
+# Additional dependencies imported by the pinned official YOLOP implementation.
+yacs==0.1.8
+prefetch_generator==1.0.3

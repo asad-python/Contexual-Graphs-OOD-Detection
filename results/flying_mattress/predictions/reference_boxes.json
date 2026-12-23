@@ -1,0 +1,24 @@
+{
+  "video": "data/videos/flying_mattress/event.mp4",
+  "image_size": [1280, 720],
+  "source_fps": 24,
+  "object": "mattress",
+  "annotation_type": "reviewed_target_highlight_for_presentation",
+  "is_automatic_ood_prediction": false,
+  "note": "One reviewed box per sampled frame during the visible flight. These annotations do not replace the saved VGAE predictions.",
+  "boxes_by_frame": {
+    "117": [437, 348, 494, 395],
+    "120": [432, 330, 493, 381],
+    "123": [429, 306, 492, 381],
+    "126": [425, 275, 492, 356],
+    "129": [421, 261, 493, 336],
+    "132": [417, 251, 492, 300],
+    "135": [409, 245, 491, 287],
+    "138": [397, 226, 501, 288],
+    "141": [380, 182, 510, 293],
+    "144": [365, 112, 534, 283],
+    "147": [340, 32, 535, 261],
+    "150": [280, 0, 520, 206],
+    "153": [245, 0, 437, 68]
+  }
+}

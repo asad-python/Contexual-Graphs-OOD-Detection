@@ -1,0 +1,45 @@
+{
+  "kind": "annotated_presentation",
+  "source_vgae_run": "out/video/mattress_graph_exploratory",
+  "target_annotations": "annotations/flying_mattress_presentation.json",
+  "frames": 76,
+  "red_mattress_frames": 13,
+  "green_traffic_boxes": 290,
+  "traffic_confidence_threshold": 0.7,
+  "knn_k": 6,
+  "directed_edges": 13086,
+  "minimum_graph_nodes": 13,
+  "maximum_graph_nodes": 41,
+  "unboxed_context_source": "Saved VGAE proposal centres, excluding centres already covered by visible boxes",
+  "palette_bgr": {
+    "green": [
+      0,
+      200,
+      0
+    ],
+    "red": [
+      0,
+      0,
+      200
+    ],
+    "edges": [
+      255,
+      255,
+      255
+    ]
+  },
+  "object_labels_drawn": false,
+  "reused_presentation": "out/video/mattress_red_green_presentation",
+  "ego_reference_drawn": true,
+  "ego_reference_position_normalized": [
+    0.5,
+    0.84
+  ],
+  "ego_added_to_vgae_inference": false,
+  "traffic_source": "Faster R-CNN final classifier and box regressor, followed by NMS",
+  "red_source": "reviewed mattress annotation",
+  "is_automatic_ood_prediction": false,
+  "graph_source": "KNN illustration over displayed objects and reference/context nodes, separate from source VGAE graph",
+  "original_vgae_predictions_modified": false,
+  "result": "out/video/mattress_style_k6_ego/result.mp4"
+}

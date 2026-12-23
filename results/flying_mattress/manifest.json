@@ -1,0 +1,75 @@
+{
+  "source": {
+    "source_url": "https://video.storyful.com/record/33322",
+    "title": "Dramatic Moment Mattress Flies Off Truck Captured on Dashcam",
+    "credit": "Tina Callahan via Storyful",
+    "downloaded_at": "2026-12-23T18:38:39.709115+00:00",
+    "duration_seconds": 71.125,
+    "source_fps": 24,
+    "file": "source.ts",
+    "bytes": 10607900,
+    "version": "Public playback stream; source watermark retained"
+  },
+  "clip": {
+    "source_url": "https://video.storyful.com/record/33322",
+    "source_video": "source.mp4",
+    "event_video": "event.mp4",
+    "event_start_seconds": 8.0,
+    "event_end_seconds": 17.5,
+    "duration_seconds": 9.5,
+    "selection": "First incident pass; subsequent replays excluded",
+    "source_watermark_retained": true
+  },
+  "presentation_is_automatic_prediction": false,
+  "presentation_red_boxes": "reviewed annotations, not model detections",
+  "figure_selection": "illustrative target-in-VGAE-top3 and YOLOP-miss frames; not a new metric subset",
+  "figure_coloring": "red uses reference IoU >= 0.5; green denotes other shown predictions",
+  "video_comparison_coloring": "orange VGAE top3 and green YOLOP; reference boxes dashed white",
+  "yolop_display_confidence": 0.25,
+  "selected_frames": [
+    {
+      "frame_index": 138,
+      "timestamp_seconds": 5.75,
+      "vgae_first_matching_rank": 2,
+      "vgae_first_matching_iou": 0.8958524206214046,
+      "yolop_best_iou_at_display_confidence": 0.0
+    },
+    {
+      "frame_index": 141,
+      "timestamp_seconds": 5.875,
+      "vgae_first_matching_rank": 2,
+      "vgae_first_matching_iou": 0.9278744587171319,
+      "yolop_best_iou_at_display_confidence": 0.0
+    },
+    {
+      "frame_index": 147,
+      "timestamp_seconds": 6.125,
+      "vgae_first_matching_rank": 1,
+      "vgae_first_matching_iou": 0.8855898663442898,
+      "yolop_best_iou_at_display_confidence": 0.0
+    }
+  ],
+  "graph_normalization": "estimated; exploratory",
+  "video_verification": {
+    "01_original_clip.mp4": {
+      "decoded_frames": 228,
+      "fps": 24.0,
+      "duration_seconds": 9.5
+    },
+    "02_latest_graph_presentation.mp4": {
+      "decoded_frames": 76,
+      "fps": 8.0,
+      "duration_seconds": 9.5
+    },
+    "03_vgae_automatic_errors.mp4": {
+      "decoded_frames": 76,
+      "fps": 8.0,
+      "duration_seconds": 9.5
+    },
+    "04_vgae_vs_yolop.mp4": {
+      "decoded_frames": 76,
+      "fps": 8.0,
+      "duration_seconds": 9.5
+    }
+  }
+}

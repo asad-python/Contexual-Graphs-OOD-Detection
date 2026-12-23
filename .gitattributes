@@ -1,0 +1,2 @@
+# Preserve exact export bytes so SHA256SUMS also verifies after cloning.
+results/flying_mattress/** -text

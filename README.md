@@ -1,5 +1,13 @@
 # Contextual Graphs for Out-of-Distribution Detection in nuScenes
 
+For the real-video flying-mattress experiment, prepared clips, and inference
+commands, see [the video demo notes](docs/VIDEO_DEMO.md).
+The automatic VGAE, YOLOP and Faster R-CNN comparison is documented in
+[the quantitative video evaluation](docs/VIDEO_EVALUATION.md).
+The [saved comparison package](results/flying_mattress/README.md) includes the
+original clip, latest presentation, automatic errors, side-by-side video,
+six-panel figure and metrics.
+
 This repository implements a complete, end-to-end framework for evaluating Out-of-Distribution (OOD) detection in autonomous driving scenes using the **nuScenes** dataset.
 
 The project provides a full research pipeline including:
