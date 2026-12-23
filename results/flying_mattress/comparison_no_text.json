@@ -1,0 +1,49 @@
+{
+  "kind": "text_free_annotated_presentation_comparison",
+  "top_row": "reviewed red mattress track, filtered green traffic and saved K=6 display graph",
+  "top_row_is_automatic_ood_prediction": false,
+  "red_box_source": "reviewed annotation; not an automatic detection or calibrated OOD decision",
+  "graph_is_scoring_graph": false,
+  "presentation_source": "out/video/mattress_style_k6_ego",
+  "bottom_row": "saved YOLOP detections, unchanged except confidence admission",
+  "yolop_target_boxes_removed": false,
+  "yolop_confidence": 0.25,
+  "frame_indices": [
+    138,
+    141,
+    147
+  ],
+  "selected_frames": [
+    {
+      "frame_index": 138,
+      "yolop_boxes_shown": 12,
+      "yolop_best_target_iou": 0.0
+    },
+    {
+      "frame_index": 141,
+      "yolop_boxes_shown": 13,
+      "yolop_best_target_iou": 0.0
+    },
+    {
+      "frame_index": 147,
+      "yolop_boxes_shown": 10,
+      "yolop_best_target_iou": 0.0
+    }
+  ],
+  "added_text": false,
+  "original_source_watermark_and_dashcam_overlay_retained": true,
+  "graph_neighbors": 6,
+  "ego_marker_drawn_without_label": true,
+  "video_verification": {
+    "05_graph_presentation_no_text.mp4": {
+      "decoded_frames": 76,
+      "fps": 8.0,
+      "duration_seconds": 9.5
+    },
+    "06_graph_vs_yolop_no_text.mp4": {
+      "decoded_frames": 76,
+      "fps": 8.0,
+      "duration_seconds": 9.5
+    }
+  }
+}

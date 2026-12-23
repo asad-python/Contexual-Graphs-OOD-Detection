@@ -80,7 +80,7 @@ def presentation_graph_boxes(traffic, target_box, context_boxes=None, *, ego_pos
 
 
 def draw_presentation(frame, traffic, target_box, timestamp, *, graph_boxes=None, neighbors=6,
-                      ego_position=None):
+                      ego_position=None, draw_text=True):
     visible_boxes = [r["bbox_2d"] for r in traffic]
     if target_box is not None:
         visible_boxes.append(target_box)
@@ -117,14 +117,16 @@ def draw_presentation(frame, traffic, target_box, timestamp, *, graph_boxes=None
         center = tuple(int(round(v)) for v in centers[ego_index])
         cv2.circle(output, center, 8, EGO, -1, cv2.LINE_AA)
         cv2.circle(output, center, 9, EDGE, 1, cv2.LINE_AA)
-        cv2.putText(output, "EGO", (center[0] + 13, center[1] + 5), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.5, EGO, 1, cv2.LINE_AA)
-    height = frame.shape[0]
-    cv2.rectangle(output, (10, height - 90), (970, height - 46), (20, 20, 20), -1)
-    reference = "ego reference + context points" if ego_index is not None else "unboxed context points"
-    caption = f"{timestamp:.2f}s | Annotated demo | directed KNN: k={neighbors} | {reference}"
-    cv2.putText(output, caption, (20, height - 62), cv2.FONT_HERSHEY_SIMPLEX,
-                0.48, (255, 255, 255), 1, cv2.LINE_AA)
+        if draw_text:
+            cv2.putText(output, "EGO", (center[0] + 13, center[1] + 5), cv2.FONT_HERSHEY_SIMPLEX,
+                        0.5, EGO, 1, cv2.LINE_AA)
+    if draw_text:
+        height = frame.shape[0]
+        cv2.rectangle(output, (10, height - 90), (970, height - 46), (20, 20, 20), -1)
+        reference = "ego reference + context points" if ego_index is not None else "unboxed context points"
+        caption = f"{timestamp:.2f}s | Annotated demo | directed KNN: k={neighbors} | {reference}"
+        cv2.putText(output, caption, (20, height - 62), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.48, (255, 255, 255), 1, cv2.LINE_AA)
     return output, edges
 
 

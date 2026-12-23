@@ -10,10 +10,36 @@ MP4 files to play them if GitHub shows a download page.
 | [02_latest_graph_presentation.mp4](02_latest_graph_presentation.mp4) | Latest red mattress / green traffic presentation, directed K=6 display graph and symbolic ego reference; 8 FPS. The red mattress track is manually reviewed annotation. |
 | [03_vgae_automatic_errors.mp4](03_vgae_automatic_errors.mp4) | Raw automatic VGAE output at 8 FPS, including wide road/dashboard proposals and missed targets. No clip-specific wide-box suppression. |
 | [04_vgae_vs_yolop.mp4](04_vgae_vs_yolop.mp4) | Synchronized automatic comparison over all 76 sampled frames: VGAE top three scores on the left; YOLOP confidence >= 0.25 on the right. Dashed white boxes are references during the annotated flight interval. |
+| [05_graph_presentation_no_text.mp4](05_graph_presentation_no_text.mp4) | Latest red/green K=6 presentation with no added caption or ego label; reviewed red track, green traffic boxes and white directed graph. |
+| [06_graph_vs_yolop_no_text.mp4](06_graph_vs_yolop_no_text.mp4) | Text-free stacked comparison: reviewed graph presentation above and actual YOLOP detections below, over the complete incident. |
 
 The latest presentation illustrates the requested style; its reviewed red boxes
 are not counted as automatic detections. In automatic VGAE outputs, scores and
 relative colors do not establish an OOD decision threshold.
+
+## Text-free graph presentation and YOLOP comparison
+
+![Three graph-presentation frames above and the same three YOLOP frames below](comparison_2x3_no_text.png)
+
+This layout has exactly three panels above and three below, with no added text,
+captions, titles, labels, margins or reference boxes on the YOLOP row. The original
+footage's watermark and dashcam overlay are retained. The upper panels reuse the
+reviewed red mattress track, filtered green traffic, six-neighbor directed display
+graph and unlabeled ego marker. The reviewed red boxes are annotations, not
+automatic VGAE detections; the display graph is separate from the scoring graph.
+
+The lower panels show every saved YOLOP detection at confidence >= 0.25. No
+detections were removed to create mattress misses. At frames 138, 141 and 147,
+YOLOP has vehicle boxes and no mattress match at IoU >= 0.50.
+
+Download the clean [PNG](comparison_2x3_no_text.png),
+[JPG](comparison_2x3_no_text.jpg), [PDF](comparison_2x3_no_text.pdf), or
+[individual panels](frames_no_text/). Provenance and video checks are saved in
+[comparison_no_text.json](comparison_no_text.json).
+
+```bash
+.venv-video-native/bin/python tools/render_clean_mattress_comparison.py
+```
 
 ## Three frames above and the same three below
 

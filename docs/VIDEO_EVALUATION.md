@@ -59,7 +59,12 @@ a copy of the complete metrics. Regenerate it with:
 
 ```bash
 .venv-video-native/bin/python tools/export_mattress_comparison.py
+.venv-video-native/bin/python tools/render_clean_mattress_comparison.py
 ```
+
+The second command makes the text-free three-above/three-below presentation
+and two text-free videos. Its top row uses the reviewed graph presentation;
+its bottom row retains actual YOLOP predictions. It does not change the metrics.
 
 Generated outputs are ignored by Git and remain available locally:
 
